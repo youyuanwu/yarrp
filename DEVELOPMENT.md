@@ -13,3 +13,15 @@ cargo build
     -d '{"name" : "myname" }' `
     127.0.0.1:5047 helloworld.Greeter/SayHello
 ```
+
+## Renew the OpenSSL test certificate
+
+From the repository root in a POSIX shell, reissue the self-signed fixture with
+its existing test-only key and verify it before replacing the certificate:
+
+```sh
+openssl x509 -in tests/cert.pem -signkey tests/key.pem -sha256 -days 3650 \
+    -set_serial "0x$(openssl rand -hex 16)" -out tests/cert-renewed.pem &&
+openssl verify -purpose sslclient -CAfile tests/cert-renewed.pem tests/cert-renewed.pem &&
+mv tests/cert-renewed.pem tests/cert.pem
+```
